@@ -56,6 +56,16 @@
           <textarea id="input" rows="1" placeholder="Ask about this page, or tell me what to change…" aria-label="Message"></textarea>
           <div class="composer-actions">
             <span class="hint">Enter to send · Shift+Enter for a new line</span>
+            <button
+              id="btn-copy-selection"
+              class="selection-copy"
+              type="button"
+              title="Copy selected text"
+              aria-label="Copy selected text"
+              hidden
+            >
+              Copy selection
+            </button>
             <button id="btn-font-smaller" class="icon-button text-size" type="button" title="Smaller text" aria-label="Smaller text">A−</button>
             <button id="btn-font-larger" class="icon-button text-size" type="button" title="Larger text" aria-label="Larger text">A+</button>
             <button id="btn-send" class="send-button" type="button" title="Send" aria-label="Send">↑</button>

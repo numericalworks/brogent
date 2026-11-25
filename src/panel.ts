@@ -140,6 +140,7 @@ const newBtn = byId<HTMLButtonElement>("btn-new");
 const settingsBtn = byId<HTMLButtonElement>("btn-settings");
 const fontSmallerBtn = byId<HTMLButtonElement>("btn-font-smaller");
 const fontLargerBtn = byId<HTMLButtonElement>("btn-font-larger");
+const copySelectionBtn = byId<HTMLButtonElement>("btn-copy-selection");
 const closeSettingsBtn = byId<HTMLButtonElement>("btn-close-settings");
 const refreshTargetBtn = byId<HTMLButtonElement>("btn-refresh-target");
 const settingsEl = byId("settings");
@@ -503,9 +504,55 @@ function isNearBottom(): boolean {
 }
 
 function scrollToBottom(force = false): void {
+  // Don't fight a text selection while tokens stream in.
+  if (!force && hasChatSelection()) return;
   if (force || isNearBottom()) {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
+}
+
+function hasChatSelection(): boolean {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false;
+  const range = selection.getRangeAt(0);
+  const container = range.commonAncestorContainer;
+  const element =
+    container.nodeType === Node.ELEMENT_NODE ? (container as Element) : container.parentElement;
+  return Boolean(element && messagesEl.contains(element));
+}
+
+function selectedChatText(): string {
+  if (!hasChatSelection()) return "";
+  const selection = window.getSelection();
+  return selection ? selection.toString() : "";
+}
+
+let lastSelectionText = "";
+
+function syncSelectionUI(): void {
+  const text = selectedChatText();
+  const hasText = text.trim().length > 0;
+  if (hasText) lastSelectionText = text;
+  if (hasText && copySelectionBtn.hidden) {
+    copySelectionBtn.textContent = "Copy selection";
+    copySelectionBtn.classList.remove("copied");
+  }
+  copySelectionBtn.hidden = !hasText;
+}
+
+function copySelectedChatText(): void {
+  const text = selectedChatText();
+  const value = text.trim().length ? text : lastSelectionText;
+  if (!value.trim()) return;
+
+  void copyToClipboard(value).then((copied) => {
+    copySelectionBtn.textContent = copied ? "Copied" : "Failed";
+    copySelectionBtn.classList.toggle("copied", copied);
+    window.setTimeout(() => {
+      copySelectionBtn.textContent = "Copy selection";
+      copySelectionBtn.classList.remove("copied");
+    }, 1200);
+  });
 }
 
 function updateEmptyState(): void {
@@ -1480,6 +1527,16 @@ function wireEvents(): void {
 
   systemDark.addEventListener("change", () => {
     if (state.config.theme === "auto") applyTheme(state.config);
+  });
+
+  document.addEventListener("selectionchange", syncSelectionUI);
+  copySelectionBtn.addEventListener("mousedown", (event) => event.preventDefault());
+  copySelectionBtn.addEventListener("click", copySelectedChatText);
+  messagesEl.addEventListener("mousedown", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button, a, summary")) return;
+    // Move focus out of the composer so Ctrl/Cmd+C copies the chat selection.
+    if (document.activeElement === inputEl) inputEl.blur();
   });
 
   window.addEventListener("focus", () => void syncActiveTab());

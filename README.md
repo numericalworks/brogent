@@ -11,7 +11,7 @@ Brogent has no backend. It talks directly from your browser to the provider you 
 - **Read the current tab.** The model gets the page's visible text, cleaned HTML, all links, the heading outline, or your current selection.
 - **Run JavaScript in the tab.** Precise extraction and page changes are done by writing DOM code that runs in the page and returns JSON.
 - **Keep a conversation per tab.** Switch tabs and the sidebar switches to that tab's transcript. Each tab's agent history targets that tab's page.
-- **Copy prompts and answers.** Hover any prompt or response for a copy button; code blocks have their own copy button too.
+- **Copy prompts and answers.** Hover any prompt or response for a copy button, or select any text and press Ctrl/Cmd+C (a **Copy selection** action also appears). Code blocks have their own copy button.
 - **Read comfortably.** **A− / A+** in the composer (or the Text size slider in settings) scales prompts, answers, code blocks, and tool output from 11 to 20 px.
 - **Make it yours.** Pick light, dark, ash, coffee, or **auto** (follows your system appearance live), or build a **custom** palette from a background, text, and accent color.
 - **Summarize, extract, modify.** Summaries, tables of extracted data, translations, dark mode, readability tweaks, removing clutter — anything expressible as read + script.
